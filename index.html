@@ -96,6 +96,7 @@ canvas#cv{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;poi
 #bgm{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:60;background:none;border:0;padding:10px;cursor:pointer;color:var(--ink);line-height:0;opacity:.75;transition:opacity .2s}
 #bgm:hover,#bgm:focus-visible{opacity:1}#bgm:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #bgm .off{display:none}#bgm.muted .on{display:none}#bgm.muted .off{display:block}
+.cnt{position:absolute;left:0;right:0;top:max(12px,2.4%);text-align:center;font:500 clamp(11px,1.1vw,16px)/1 'Poppins','IBM Plex Sans KR',sans-serif;pointer-events:none;z-index:2}
 .pg{overflow:hidden}
 .pgt{position:absolute;left:0;right:0;top:9.5%;text-align:center;pointer-events:none;z-index:2}
 .pgt b{display:block;font:600 clamp(17px,1.65vw,30px)/1.2 'Poppins','IBM Plex Sans KR',sans-serif}
@@ -208,6 +209,7 @@ function openInfo(){infoFrom=curN;go('info')}
 function base(name,o={}){const sc=document.createElement('div');sc.className='scene';
   if(o.t){const t=document.createElement('div');t.className='ttl';t.textContent=o.t;sc.appendChild(t)}
   if(o.p){const p=document.createElement('div');p.className='prompt'+(o.hi?' hi':'');p.textContent=o.p;sc.appendChild(p)}
+  if(o.cnt&&LEN()[name]){const c=document.createElement('div');c.className='cnt';c.textContent=(ST[name]+1)+'/'+LEN()[name];sc.appendChild(c)}
   if(!o.noq)btn(sc,'q','?','사용 방법',openInfo,'d');
   if(BK[name]&&!o.nobk)btn(sc,'bk','←','이전 단계',()=>go(BK[name],-1),'d');return sc}
 function setCS(c,els,onOk,x){cs=Object.assign({c,els,sel:[],onOk},x);return cs}
@@ -248,7 +250,7 @@ function sSelect(){const sc=base('select',{t:'선택',p:'원을 만들어 선택
 function sPSound(){ST.sound=0;RES.sound=[];const sc=base('p-sound',{t:'조작 연습',p:'1~5를 연결해주세요!'});
   const els=dotsOf(sc,[...Array(18)].map((_,i)=>String(i+1)),14,86,[CAMX,[34,84,66,100]]);
   setCS({mode:'path',opts:[{t:'12345'}]},els,()=>go('sound','g'));return sc}
-function sSound(){FLAG.wrong=FLAG.hint=false;const sc=base('sound',{p:'글자를 이어주세요!',hi:1});const K=SOUND[ST.sound];SENT=K.t;const a=SENT.replace(/[^가-힣]/g,'');
+function sSound(){FLAG.wrong=FLAG.hint=false;const sc=base('sound',{p:'글자를 이어주세요!',hi:1,cnt:1});const K=SOUND[ST.sound];SENT=K.t;const a=SENT.replace(/[^가-힣]/g,'');
   const els=dotsOf(sc,[...a,...K.tr],12,80,[CAMX,[34,80,66,100],[76,80,100,100]]);btn(sc,'sb2','<span>소리 듣기</span>'+SPK,'소리 듣기',()=>say(SENT));
   const ansEls=els.slice(0,a.length);
   hintBtn(sc,2,n=>{if(n===1)ansEls.forEach(e=>e.classList.add('hint'));else ansEls.forEach((e,i)=>{const sp=document.createElement('span');sp.className='hn';sp.textContent=i+1;e.appendChild(sp)})});
@@ -282,7 +284,7 @@ function fall(sc,list){const W=innerWidth,H=innerHeight,r=24,a=sc.getBoundingCli
     calm=mv<.12?calm+1:0;if(calm>30){run=false;return}
     requestAnimationFrame(step)};requestAnimationFrame(step);
   sc.addEventListener('click',()=>{B2.forEach(b=>{b.vy=-(450+Math.random()*450);b.vx+=(Math.random()-.5)*350;b.w+=(Math.random()-.5)*5});if(!run){run=true;calm=0;t0=performance.now();requestAnimationFrame(step)}})}
-function sTiles(o){const sc=base(o.name,{t:o.ttl,p:o.p});
+function sTiles(o){const sc=base(o.name,{t:o.ttl,p:o.p,cnt:o.cnt});
   if(o.pic)sc.insertAdjacentHTML('beforeend','<div class="pic">'+o.pic+'</div>');
   const bx=document.createElement('div');bx.className='boxes';sc.appendChild(bx);
   const boxes=[...o.target].map(()=>{const b=document.createElement('div');b.className='box';bx.appendChild(b);return b});
@@ -334,7 +336,7 @@ function sTiles(o){const sc=base(o.name,{t:o.ttl,p:o.p});
 function sPPic(){ST.pic=0;RES.pic=[];return sTiles({name:'p-pic',ttl:'조작 연습',p:'[준비완료] 글자를 완성해주세요!',target:'준비완료',traps:'로미원뷔춘안얀',ex:[CAMX],done:()=>go('pic','g')})}
 function picImg(i){const W=PIC[i],n=i+1,s=W.f||n+'.png',fb=s.endsWith('.jpg')?n+'.png':n+'.jpg',st=W.pos?` style="object-position:${W.pos}"`:'';
   return`<img src="${s}" alt="${W.w}"${st} onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${fb}'}else this.replaceWith(document.createTextNode('${W.w}사진'))">`}
-function sPic(){FLAG.wrong=FLAG.hint=false;const W=PIC[ST.pic];return sTiles({name:'pic',ttl:'이 사진은 무엇일까요?',p:'글자를 놓아주세요!',pic:picImg(ST.pic),target:W.w,traps:W.tr,ex:[CAMX,[36,20,64,60]],fin:1,hint:1})}
+function sPic(){FLAG.wrong=FLAG.hint=false;const W=PIC[ST.pic];return sTiles({name:'pic',cnt:1,ttl:'이 사진은 무엇일까요?',p:'글자를 놓아주세요!',pic:picImg(ST.pic),target:W.w,traps:W.tr,ex:[CAMX,[36,20,64,60]],fin:1,hint:1})}
 function sPicRes(){const W=PIC[ST.pic];return sRes(`<div class="pc">${picImg(ST.pic)}</div><div class="wd">${W.w}</div>`,W.tr,W.w,'pic')}
 const NEXT={'p-sound':'sound','p-pic':'pic','p-draw':'draw',sound:'sound-res',pic:'pic-res',draw:'select'};
 function skipFrom(n){if(n==='prog')return leaveProg();{const q={sound:'sound','sound-res':'sound',pic:'pic','pic-res':'pic',draw:'draw','draw-res':'draw'}[n];if(q){ST[q]++;if(ST[q]>=LEN()[q])return finishSet(q);return go(q)}}
@@ -398,7 +400,7 @@ function lcs(a,b){const m=a.length,n=b.length,dp=Array.from({length:m+1},()=>Arr
   for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)dp[i][j]=a[i-1]===b[j-1]?dp[i-1][j-1]+1:Math.max(dp[i-1][j],dp[i][j-1]);return dp[m][n]}
 function sDraw(prac){if(prac){ST.draw=0;RES.draw=[];DOK=[]}const W=innerWidth,H=innerHeight,sh=prac?{name:'거미줄',web:1}:DRAW[ST.draw],isWeb=!!sh.web;
   const R=isWeb?Math.min(W*.18,H*.24):Math.min(W*.19,H*.26),cy=isWeb?H*.5:H*.48,cl=[W*.25,cy],cr=[W*.75,cy];
-  const sc=base(prac?'p-draw':'draw',{t:prac?'조작 연습':'',p:'왼쪽 그림과 똑같이 그려보세요!'});
+  const sc=base(prac?'p-draw':'draw',{t:prac?'조작 연습':'',p:'왼쪽 그림과 똑같이 그려보세요!',cnt:!prac});
   let pos,tgt,bgSvg,dotPts,rad;
   if(isWeb){
     const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1));
